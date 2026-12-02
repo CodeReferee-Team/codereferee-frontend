@@ -1,3 +1,5 @@
+import type { ConfigurationCandidate } from '@/lib/configuration-candidates'
+
 // codereferee-server(Spring Boot) API 계약. 서버 코드의 JSON 필드명을 그대로 따른다.
 // 참고: RefereeController, TaskStatus, AgentStep, ResultQueueConsumer.buildAiReports
 
@@ -46,6 +48,7 @@ export interface Metrics {
 export interface AiReports {
   preflight_report?: Record<string, unknown>
   execution_result?: Record<string, unknown>
+  configuration_candidates?: ConfigurationCandidate[]
   validation_plan?: Record<string, unknown>
   metrics?: Metrics
   judge_report?: {
@@ -116,6 +119,7 @@ export function chaosObserved(reports: AiReports | null | undefined): boolean {
 export interface ChaosOptions {
   mode: string | null
   deploymentProfile: string | null
+  targetUsers?: number | null
   // 서버 ChaosOptions.isEmpty()가 Jackson에 의해 같이 직렬화돼 온다. 의존하지 말고 mode/deploymentProfile로 판단한다.
   empty?: boolean
 }
@@ -150,6 +154,7 @@ export interface TaskStatus {
   repositoryUrl: string | null
   branch: string | null
   commitSha: string | null
+  email?: string | null
   chaosOptions: ChaosOptions
   aiReports: AiReports | null
   // 내 앞에 남은 미완료 요청 수. 대기 중일 때만 들어오고, 그 밖에는 null이다.
@@ -188,6 +193,7 @@ export interface SubmitValidationRequest {
   email?: string
   // 예상 동시 사용자 수(1~500). 적으면 그 인원에서 실패할 때 Fail이 된다. 비우면 측정값만 나온다.
   target_users?: number
+  validation_yaml?: string
 }
 
 export class ApiError extends Error {

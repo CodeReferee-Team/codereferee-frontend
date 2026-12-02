@@ -1,6 +1,7 @@
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import '@/styles/cockpit.css'
 import { LiveElapsed } from '@/components/LiveElapsed'
+import { ConfigurationCandidatesCard } from '@/components/ConfigurationCandidatesCard'
 import { QueuePosition } from '@/components/QueuePosition'
 import { PipelineProgress } from '@/components/PipelineProgress'
 import { ReportView } from '@/components/ReportView'
@@ -16,15 +17,22 @@ import {
   failureReason,
   formatServerTime,
 } from '@/lib/format'
-import { useValidation } from '@/lib/queries'
+import { useSubmitValidation, useValidation } from '@/lib/queries'
 import { REASON_LABEL } from '@/lib/reasons'
 import { stepHintOverride } from '@/lib/stepper'
 import { CHAOS_SKIPPED_HINT, STEP_HINT } from '@/lib/steps'
+import {
+  candidateValidationYaml,
+  configurationCandidates,
+  type ConfigurationCandidate,
+} from '@/lib/configuration-candidates'
 
 export default function ValidationPage() {
   const { requestId = '' } = useParams()
   const location = useLocation()
+  const navigate = useNavigate()
   const { data, error, isPending } = useValidation(requestId)
+  const resubmit = useSubmitValidation()
   const shouldEmailReport = location.state?.shouldEmailReport === true
   const chaosRan = chaosObserved(data?.aiReports)
   // 장애 주입 옵션을 넣어 제출했는가. 그러면 샌드박스 안에서 빌드와 장애 주입이 한 번에 진행된다.
@@ -35,10 +43,31 @@ export default function ValidationPage() {
   // ERROR면 Judge를 건너뛰어 judge_report가 비어 있다. 사유는 infra_error에만 있다.
   const infra = infraError(data?.aiReports)
   const stop = describeStop(data?.aiReports?.metrics?.stopped_at, data?.aiReports?.metrics?.stopped_reason)
+  const candidates = configurationCandidates(data?.aiReports?.configuration_candidates)
+  const selectCandidate = (candidate: ConfigurationCandidate) => {
+    if (!data?.repositoryUrl) return
+    resubmit.mutate(
+      {
+        repository_url: data.repositoryUrl,
+        branch: data.branch ?? undefined,
+        commit_sha: data.commitSha ?? undefined,
+        chaos_mode: data.chaosOptions?.mode ?? undefined,
+        email: data.email ?? undefined,
+        target_users: data.chaosOptions?.targetUsers ?? undefined,
+        validation_yaml: candidateValidationYaml(candidate),
+      },
+      {
+        onSuccess: ({ requestId: nextRequestId }) =>
+          navigate(`/validations/${nextRequestId}`, {
+            state: { shouldEmailReport: !!data.email },
+          }),
+      },
+    )
+  }
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-6">
-      <Button variant="ghost" size="sm" render={<Link to="/" />}>
+      <Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/" />}>
         ← 새 검증
       </Button>
 
@@ -162,6 +191,18 @@ export default function ValidationPage() {
               <AlertDescription>{failure}</AlertDescription>
             </Alert>
           )}
+
+          {resubmit.error && (
+            <Alert variant="destructive">
+              <AlertTitle>재검증 요청에 실패했어요</AlertTitle>
+              <AlertDescription>{resubmit.error.message}</AlertDescription>
+            </Alert>
+          )}
+          <ConfigurationCandidatesCard
+            candidates={candidates}
+            pending={resubmit.isPending}
+            onSelect={selectCandidate}
+          />
 
           {data.aiReports && <ReportView reports={data.aiReports} />}
         </>
