@@ -1,4 +1,4 @@
-import type { ConfigurationCandidate } from '@/lib/configuration-candidates'
+import type { ConfigurationCandidate } from './configuration-candidates'
 
 // codereferee-server(Spring Boot) API 계약. 서버 코드의 JSON 필드명을 그대로 따른다.
 // 참고: RefereeController, TaskStatus, AgentStep, ResultQueueConsumer.buildAiReports
