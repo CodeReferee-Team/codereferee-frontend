@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils'
 const SELECT_CLASS =
   'h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30'
 
+const validationPaused = true
+
 export default function SubmitPage() {
   const navigate = useNavigate()
   const submit = useSubmitValidation()
@@ -95,7 +97,7 @@ export default function SubmitPage() {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (uploadReading || uploadError || (validationYaml !== undefined && !uploadSupported)) return
+    if (validationPaused || uploadReading || uploadError || (validationYaml !== undefined && !uploadSupported)) return
     const shouldEmailReport = email.trim() !== ''
     submit.mutate(
       {
@@ -120,13 +122,13 @@ export default function SubmitPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center gap-6 p-6">
-      <div className="flex items-start justify-between gap-4">
+    <main className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-16 lg:py-20">
+      <div className="flex flex-col items-start gap-6 lg:pt-8">
         <div>
           <p className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             SRE Reliability Check
           </p>
-          <h1 className="text-4xl font-semibold tracking-tight">
+          <h1 className="text-4xl font-semibold tracking-tight lg:text-6xl">
             Code<span className="text-primary">Referee</span>
           </h1>
           <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">
@@ -153,6 +155,11 @@ export default function SubmitPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {validationPaused && (
+            <Alert className="mb-4">
+              <AlertTitle>현재 저장소 검증을 일시 중단했습니다.</AlertTitle>
+            </Alert>
+          )}
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="url">레포지토리 URL</Label>
@@ -344,9 +351,9 @@ export default function SubmitPage() {
             <Button
               type="submit"
               className="w-full"
-              disabled={submit.isPending || profileInvalid || uploadReading || !!uploadError || (validationYaml !== undefined && !uploadSupported) || (runsLoad && targetUsersInvalid)}
+              disabled={validationPaused || submit.isPending || profileInvalid || uploadReading || !!uploadError || (validationYaml !== undefined && !uploadSupported) || (runsLoad && targetUsersInvalid)}
             >
-              {submit.isPending ? '제출 중…' : '검증 시작'}
+              {validationPaused ? '검증 일시 중단' : submit.isPending ? '제출 중…' : '검증 시작'}
             </Button>
           </form>
         </CardContent>
