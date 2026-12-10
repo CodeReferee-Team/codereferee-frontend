@@ -38,12 +38,6 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 36px;
     }
-    .hero-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-    }
     .eyebrow {
       margin: 0 0 8px;
       font-family: ui-monospace, monospace;
@@ -67,27 +61,6 @@
       margin: 10px 0 0;
       color: var(--muted);
       font-size: 15px;
-    }
-    .qr {
-      flex: none;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 11px;
-      text-align: center;
-      text-decoration: none;
-    }
-    .qr img {
-      display: block;
-      width: 64px;
-      height: 64px;
-      padding: 4px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: white;
-    }
-    .qr span {
-      display: block;
-      margin-top: 4px;
     }
     .hero nav {
       display: flex;
@@ -188,15 +161,8 @@
       main {
         padding: 32px 20px 56px;
       }
-      .hero-top {
-        gap: 12px;
-      }
       .hero h1 {
         font-size: 31px;
-      }
-      .qr img {
-        width: 52px;
-        height: 52px;
       }
       .subtitle {
         font-size: 14px;
@@ -228,7 +194,6 @@
         break-inside: avoid;
       }
       nav,
-      .qr,
       button {
         display: none;
       }
@@ -241,26 +206,12 @@
   </style>
   <main>
     <header class="hero">
-      <div class="hero-top">
-        <div>
-          <p class="eyebrow">SRE Reliability Check</p>
-          <h1>Code<span>Referee</span></h1>
-          <p class="subtitle">
-            검증 설정 가이드 · 설정 없이 체험 가능한 범위를 확인하고 필요한
-            양식을 선택하세요.
-          </p>
-        </div>
-        <a
-          class="qr"
-          href="https://qrfy.io/0ty_n9HeFI"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="시연 영상 열기"
-        >
-          <img src="/demo-video-qr.png" alt="시연 영상 QR 코드" />
-          <span>시연 영상</span>
-        </a>
-      </div>
+      <p class="eyebrow">SRE Reliability Check</p>
+      <h1>Code<span>Referee</span></h1>
+      <p class="subtitle">
+        검증 설정 가이드 · 설정 없이 체험 가능한 범위를 확인하고 필요한
+        양식을 선택하세요.
+      </p>
       <nav>
         <a class="download" href="guide.pdf" download>PDF 가이드 받기</a
         ><a class="download" href="validation-templates.zip" download
