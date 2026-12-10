@@ -123,28 +123,16 @@ export default function SubmitPage() {
 
   return (
     <main className="mx-auto grid w-full max-w-6xl gap-8 px-6 py-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-16 lg:py-20">
-      <div className="flex flex-col items-start gap-6 lg:pt-8">
-        <div>
-          <p className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            SRE Reliability Check
-          </p>
-          <h1 className="text-4xl font-semibold tracking-tight lg:text-6xl">
-            Code<span className="text-primary">Referee</span>
-          </h1>
-          <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">
-            GitHub 레포를 샌드박스에서 실행하고 장애를 주입해 신뢰성을 검증해요.
-          </p>
-        </div>
-        <a
-          className="mt-2 shrink-0 text-center text-[0.65rem] text-muted-foreground hover:text-foreground"
-          href="https://qrfy.io/0ty_n9HeFI"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="시연 영상 열기"
-        >
-          <img className="size-14 rounded-md border bg-white p-1 sm:size-16" src="/demo-video-qr.png" alt="시연 영상 QR 코드" />
-          <span className="mt-1 block">시연 영상</span>
-        </a>
+      <div className="lg:pt-8">
+        <p className="mb-2 font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
+          SRE Reliability Check
+        </p>
+        <h1 className="text-4xl font-semibold tracking-tight lg:text-6xl">
+          Code<span className="text-primary">Referee</span>
+        </h1>
+        <p className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-muted-foreground">
+          GitHub 레포를 샌드박스에서 실행하고 장애를 주입해 신뢰성을 검증해요.
+        </p>
       </div>
 
       <Card>
