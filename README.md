@@ -25,6 +25,14 @@ npm test        # 검사 묶음 구성 테스트 (tests/*.test.mjs)
 
 React 19 + TypeScript + Vite, Tailwind CSS, TanStack Query를 씁니다.
 
+## GA4
+
+1. CodeReferee용 GA4 [웹 데이터 스트림에서 측정 ID](https://support.google.com/analytics/answer/12270356)를 확인합니다. 같은 스트림의 [향상된 측정](https://support.google.com/analytics/answer/9216061)은 끕니다. 프론트에서 페이지 조회를 직접 보내고, 폼이나 링크를 자동 수집하지 않도록 하기 위한 설정입니다.
+2. 프론트 코드를 배포합니다. 공개 측정 ID는 `src/lib/analytics.ts`에 있고, 태그는 `https://www.codereferee.com`에서만 실행됩니다. `codereferee.com`에서 운영 주소로 리디렉션된 방문도 집계합니다.
+3. 배포 후 GA4 실시간 보고서에서 `page_view`와 `validation_request_accepted`가 나타나는지 확인합니다. 접수를 주요 이벤트로 지정하면 트래픽 획득 보고서에서 세션 소스/매체별 접수를 볼 수 있습니다.
+
+메인, 검증 결과, 설정 가이드를 브라우저에서 새로 열 때 페이지 조회를 기록합니다. 접수 이벤트는 백엔드의 `202` 응답에 요청 ID가 포함된 경우에 전송합니다. 이메일, 저장소 URL, 요청 ID는 이벤트에서 제외합니다. 유입은 이전 사이트의 도메인과 `utm_*` 캠페인 태그로 집계합니다. 캠페인 값에는 영문자·숫자·하이픈·밑줄을 사용하고 개인정보를 넣지 않습니다.
+
 ## 백엔드 연결 (vercel.json)
 
 브라우저는 Vercel 과만 HTTPS 로 통신하고, **Vercel 엣지가 서버 쪽에서** BE 를

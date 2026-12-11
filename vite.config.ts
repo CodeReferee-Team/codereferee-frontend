@@ -11,6 +11,14 @@ export default defineConfig({
       '@': path.resolve(import.meta.dirname, './src'),
     },
   },
+  build: {
+    rolldownOptions: {
+      input: [
+        path.resolve(import.meta.dirname, 'index.html'),
+        path.resolve(import.meta.dirname, 'guides/validation/index.html'),
+      ],
+    },
+  },
   server: {
     // BE(Spring Boot)에 CORS 설정이 없으므로 개발 중에는 같은 오리진으로 프록시한다.
     proxy: {

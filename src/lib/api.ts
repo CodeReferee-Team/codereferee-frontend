@@ -1,3 +1,4 @@
+import { trackValidationAccepted } from './analytics.js'
 import type { ConfigurationCandidate } from './configuration-candidates'
 
 // codereferee-server(Spring Boot) API 계약. 서버 코드의 JSON 필드명을 그대로 따른다.
@@ -233,7 +234,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
   const res = await fetch(path, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
@@ -247,14 +248,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       body?.error?.code,
     )
   }
-  return res.json() as Promise<T>
+  return res
 }
 
-export const submitValidation = (body: SubmitValidationRequest) =>
-  request<{ requestId: string }>('/api/validations/repository', {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await apiFetch(path, init)).json() as Promise<T>
+}
+
+export async function submitValidation(body: SubmitValidationRequest): Promise<{ requestId: string }> {
+  const response = await apiFetch('/api/validations/repository', {
     method: 'POST',
     body: JSON.stringify(body),
   })
+  const accepted = await response.json() as { requestId: string }
+  if (response.status === 202 && typeof accepted?.requestId === 'string' && accepted.requestId.trim()) {
+    trackValidationAccepted()
+  }
+  return accepted
+}
 
 export const getValidationCapabilities = () =>
   request<{ validationYaml?: boolean; validationYamlMaxBytes?: number }>('/api/validations/capabilities')
