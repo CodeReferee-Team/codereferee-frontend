@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 
-const guide = readFileSync('public/guides/validation/index.html', 'utf8')
+const guide = readFileSync('guides/validation/index.html', 'utf8')
 const submit = readFileSync('src/pages/SubmitPage.tsx', 'utf8')
 
 test('메인과 가이드에 시연 영상 QR을 노출하지 않는다', () => {

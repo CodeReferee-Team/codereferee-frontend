@@ -1,0 +1,2 @@
+src/lib/analytics.ts
+src/lib/api.ts
